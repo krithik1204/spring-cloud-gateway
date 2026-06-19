@@ -1,0 +1,44 @@
+server:
+  port: 8600
+
+spring:
+  application:
+    name: spring-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: spring-client-test
+          uri: lb://spring-client
+          predicates:
+            - Path=/client/test
+          filters:
+            - RewritePath=/client/test,/test
+        - id: spring-client-test-test
+          uri: lb://spring-client
+          predicates:
+            - Path=/client/test/test
+          filters:
+            - RewritePath=/client/test/test,/test/test
+        - id: spring-lb-proxy-test
+          uri: lb://spring-lb
+          predicates:
+            - Path=/lb/proxy/test
+          filters:
+            - RewritePath=/lb/proxy/test,/proxy/test
+        - id: spring-lb-catchall
+          uri: lb://spring-lb
+          predicates:
+            - Path=/lb/**
+          filters:
+            - RewritePath=/lb/(?<segment>.*),/\${segment}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
